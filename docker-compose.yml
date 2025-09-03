@@ -1,0 +1,16 @@
+version: "3.8"
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: math-operations-api:latest
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+      # Override JWT settings (change the key!)
+      - Jwt__Issuer=MathOptionsAPI
+      - Jwt__Audience=MathOptionsAPIClients
+      - Jwt__Key=CHANGE_ME_SUPER_SECRET_KEY_32_CHARS_MIN
+    ports:
+      - "8080:8080"

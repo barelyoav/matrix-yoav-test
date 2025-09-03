@@ -1,0 +1,102 @@
+openapi: 3.0.3
+info:
+  title: Math Operations API
+  version: 1.0.0
+  description: |
+    API to perform basic math operations on two numbers using a POST request.
+    Secured with JWT (Bearer). Operation is selected via `operation` header.
+servers:
+  - url: https://localhost/bareltech/MathOperationsAPI/1.0.0
+paths:
+  /auth/token:
+    post:
+      summary: Issue a JWT for local testing
+      description: Issues a JWT (HS256) with `sub` claim set to the provided username and expiration set by `ttlSeconds`.
+      operationId: issueToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRequest'
+      responses:
+        '200':
+          description: JWT Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+  /calculate:
+    post:
+      summary: Perform a math operation on two numbers
+      operationId: calculate
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: header
+          name: operation
+          description: Operation to perform
+          required: true
+          schema:
+            type: string
+            enum: [add, sub, mul, div]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalculateBody'
+      responses:
+        '200':
+          description: Successful calculation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InlineResponse200'
+        '400':
+          description: Invalid input (e.g., missing fields or division by zero)
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    CalculateBody:
+      type: object
+      required: [a, b]
+      properties:
+        a:
+          type: number
+          format: decimal
+          description: First operand
+        b:
+          type: number
+          format: decimal
+          description: Second operand
+    InlineResponse200:
+      type: object
+      properties:
+        result:
+          type: number
+          format: decimal
+          description: The numeric calculation result
+    TokenRequest:
+      type: object
+      required: [username, ttlSeconds]
+      properties:
+        username:
+          type: string
+        ttlSeconds:
+          type: integer
+          minimum: 1
+    TokenResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+        token_type:
+          type: string
+          example: Bearer
+        expires_in:
+          type: integer
